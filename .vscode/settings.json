@@ -1,0 +1,43 @@
+{
+  // Réglages VS Code partagés par tous ceux qui ouvrent ce projet.
+  // Versionner ce fichier évite le « chez moi l'auto-format ne fait pas pareil » :
+  // l'éditeur applique les mêmes règles que le hook pre-commit et que la CI.
+
+  // --- L'interpréteur -------------------------------------------------------
+  // Pointe vers le venv créé par `uv sync`. Sans cette ligne, VS Code choisit
+  // le Python du système et affiche des faux « import introuvable » sur toutes
+  // vos dépendances.
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+
+  // --- Ruff comme formateur et linter ---------------------------------------
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      // Applique les corrections automatiques de ruff à la sauvegarde
+      "source.fixAll.ruff": "explicit",
+      // Et réordonne les imports
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+
+  // --- Les tests ------------------------------------------------------------
+  // Active le panneau Test de VS Code sur pytest : les tests deviennent
+  // cliquables, avec un debugger utilisable sur un test isolé.
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["tests"],
+
+  // --- Confort -------------------------------------------------------------
+  // La règle verticale à 88 colonnes : on voit la limite avant de la franchir.
+  "editor.rulers": [88],
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+
+  // Masque le bruit dans l'explorateur de fichiers.
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true
+  }
+}

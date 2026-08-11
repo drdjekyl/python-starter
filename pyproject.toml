@@ -1,0 +1,168 @@
+# ============================================================================
+#  pyproject.toml — le contrat de votre projet Python
+#
+#  Un seul fichier décrit : ce qu'est le projet, ce dont il a besoin pour
+#  tourner, et comment les outils doivent se comporter. Il remplace à lui seul
+#  setup.py, setup.cfg, requirements.txt, .flake8, .isort.cfg et pytest.ini.
+#
+#  C'est un standard (PEP 621), pas une invention d'un outil : uv, pip, hatch,
+#  poetry et ruff lisent tous le même fichier.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+#  [project] — l'identité du projet. Standard PEP 621.
+# ---------------------------------------------------------------------------
+[project]
+# Le nom distribuable. En minuscules, avec des tirets. C'est ce qu'on écrirait
+# après `pip install`. Il n'est pas obligé d'être identique au nom du package
+# Python importable (ici `monprojet`), mais s'en écarter sans raison est une
+# source de confusion durable.
+name = "mon-projet"
+
+# La version. `0.1.0` est le point de départ conventionnel : versionner en
+# 1.0.0 dès le premier commit vous prive de toute marge pour signaler une
+# rupture d'API avant que le projet ne soit stabilisé.
+version = "0.1.0"
+
+# Une phrase. Elle s'affiche dans les listings d'outils et sur PyPI.
+description = "Un projet Python démarré proprement"
+
+# Le README sert de description longue. Le chemin est relatif à ce fichier.
+readme = "README.md"
+
+# La version MINIMALE de Python acceptée. Ce n'est pas un détail décoratif :
+# `uv` refusera d'installer une dépendance incompatible, et `ruff` s'en sert
+# pour savoir quelles modernisations de syntaxe il peut proposer (par exemple
+# `list[int]` au lieu de `List[int]`, valide seulement à partir de 3.9).
+requires-python = ">=3.12"
+
+license = { text = "MIT" }
+authors = [{ name = "Votre Nom", email = "vous@exemple.fr" }]
+
+# Les dépendances de PRODUCTION — celles sans lesquelles le code ne tourne pas.
+# Vide ici : ce gabarit ne dépend de rien. Ajoutez-en avec `uv add <paquet>`,
+# qui écrit la ligne ici ET met à jour uv.lock. N'éditez pas cette liste à la
+# main : vous obtiendriez un lock désynchronisé.
+dependencies = []
+
+# ---------------------------------------------------------------------------
+#  [dependency-groups] — les dépendances de DÉVELOPPEMENT (PEP 735).
+#
+#  Distinction importante : ces paquets sont nécessaires pour développer et
+#  tester, jamais pour exécuter. Ils ne sont pas installés chez quelqu'un qui
+#  se contente d'utiliser votre code, ce qui garde l'installation légère et
+#  réduit la surface de dépendances en production.
+#
+#  `uv add --dev <paquet>` ajoute ici.
+# ---------------------------------------------------------------------------
+[dependency-groups]
+dev = [
+    "pytest>=8.0",       # le lanceur de tests
+    "pytest-cov>=5.0",   # la mesure de couverture
+    "ruff>=0.6",         # le linter + formateur
+]
+
+# ---------------------------------------------------------------------------
+#  [build-system] — comment fabriquer un paquet installable.
+#
+#  Nécessaire même pour une application : c'est ce qui permet à `uv sync`
+#  d'installer VOTRE code dans l'environnement en mode éditable, et donc à
+#  `import monprojet` de fonctionner depuis les tests sans bricoler sys.path
+#  ni PYTHONPATH.
+# ---------------------------------------------------------------------------
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Où trouver le code. On utilise le « src layout » : le code vit dans `src/`,
+# pas à la racine.
+#
+# Pourquoi ? Parce que Python ajoute le répertoire courant au chemin d'import.
+# Avec le code à la racine, vos tests importent les FICHIERS locaux — jamais le
+# paquet réellement installé. Un fichier oublié dans la distribution passe donc
+# tous les tests en local et casse chez l'utilisateur. Le src layout rend cette
+# erreur impossible : depuis la racine, `import monprojet` ne peut réussir que
+# si le paquet est réellement installé.
+[tool.hatch.build.targets.wheel]
+packages = ["src/monprojet"]
+
+# ---------------------------------------------------------------------------
+#  [tool.ruff] — linter et formateur, en un seul outil.
+#
+#  Ruff remplace flake8 (+ ses dizaines de plugins), isort, pyupgrade, et
+#  black. Un seul outil, une seule config, et un ordre de grandeur plus rapide
+#  parce qu'il est écrit en Rust.
+# ---------------------------------------------------------------------------
+[tool.ruff]
+# Longueur de ligne. 88 est la valeur par défaut de black, devenue de facto le
+# standard de l'écosystème. La valeur importe moins que le fait d'en avoir une
+# et de ne plus jamais en débattre en revue de code.
+line-length = 88
+
+# La cible syntaxique. Alignez-la sur `requires-python` ci-dessus.
+target-version = "py312"
+
+[tool.ruff.lint]
+# Les familles de règles activées. Chaque code est un préfixe :
+select = [
+    "E",    # pycodestyle — erreurs de style (espaces, indentation)
+    "W",    # pycodestyle — avertissements
+    "F",    # pyflakes — vraies erreurs : import inutilisé, variable non définie
+    "I",    # isort — ordre et regroupement des imports
+    "UP",   # pyupgrade — syntaxe modernisable pour votre version de Python
+    "B",    # flake8-bugbear — pièges courants (mutable en argument par défaut…)
+    "SIM",  # flake8-simplify — simplifications évidentes
+    "RUF",  # règles propres à ruff
+]
+
+# Ce qu'on désactive volontairement, avec la raison. Une règle qu'on ignore
+# sans savoir pourquoi finit toujours par être réactivée puis re-ignorée.
+ignore = [
+    "E501",  # longueur de ligne : c'est le formateur qui s'en charge, pas le
+             # linter. Le garder actif ferait échouer le lint sur des lignes
+             # que le formateur a délibérément laissées longues (une URL, par
+             # exemple, qu'il ne peut pas couper).
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Dans les tests, `assert` est l'outil de travail, pas une négligence.
+"tests/**" = ["S101"]
+
+[tool.ruff.format]
+# Guillemets doubles, comme black. Cohérence avant préférence personnelle.
+quote-style = "double"
+
+# ---------------------------------------------------------------------------
+#  [tool.pytest.ini_options] — configuration des tests.
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+# Où chercher les tests. Le préciser évite que pytest parcoure .venv/.
+testpaths = ["tests"]
+
+# -q      : sortie compacte
+# --strict-markers : un marqueur mal orthographié devient une ERREUR au lieu
+#           d'être silencieusement ignoré. Sans cette option, un
+#           `@pytest.mark.slwo` (typo) ne s'exécute jamais et personne ne le
+#           remarque.
+addopts = "-q --strict-markers"
+
+# ---------------------------------------------------------------------------
+#  [tool.coverage] — mesure de couverture.
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+# Mesurer le PAQUET, pas le répertoire. Avec `source = ["src"]`, un fichier
+# jamais importé n'apparaîtrait pas du tout dans le rapport — donc à 0 % de
+# lignes manquées. C'est exactement le code non testé qu'on veut voir.
+source_pkgs = ["monprojet"]
+
+[tool.coverage.report]
+# Le plancher. En dessous, la commande échoue — et la CI avec elle.
+#
+# Choisissez un seuil que vous tenez réellement. Un plancher à 95 % qu'on
+# contourne à coups de `# pragma: no cover` ne mesure plus rien ; un plancher à
+# 60 % qu'on respecte et qu'on remonte progressivement est un vrai garde-fou.
+fail_under = 90
+
+# Affiche les numéros de ligne non couverts : le rapport devient une liste de
+# choses à faire, au lieu d'un pourcentage démoralisant.
+show_missing = true

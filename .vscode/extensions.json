@@ -1,0 +1,11 @@
+{
+  // Les extensions recommandées pour ce projet. VS Code les propose
+  // automatiquement à l'ouverture du dossier — c'est la façon la plus simple
+  // d'obtenir le même environnement chez tout le monde.
+  "recommendations": [
+    "ms-python.python",           // support Python (interpréteur, debugger, tests)
+    "charliermarsh.ruff",         // lint + format, le même outil qu'en CI
+    "ms-python.vscode-pylance",   // complétion et vérification de types
+    "tamasfe.even-better-toml"    // coloration et validation de pyproject.toml
+  ]
+}

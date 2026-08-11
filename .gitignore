@@ -1,0 +1,34 @@
+# Environnement virtuel — recréé par `uv sync`, jamais versionné.
+.venv/
+
+# Caches d'outils.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Couverture.
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Artefacts de build.
+dist/
+build/
+*.egg-info/
+
+# Secrets — jamais dans le dépôt. Versionnez `.env.example` à la place,
+# avec les NOMS des variables et des valeurs factices.
+.env
+!.env.example
+
+# Système.
+.DS_Store
+Thumbs.db
+
+# NOTE : `uv.lock` n'est PAS ignoré, et c'est volontaire. Le versionner garantit
+# que tout le monde — vous, votre collègue, la CI — installe exactement les
+# mêmes versions. C'est la différence entre « ça marche chez moi » et
+# « ça marche ».

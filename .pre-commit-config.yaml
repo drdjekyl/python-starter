@@ -1,0 +1,34 @@
+# Le filet de sécurité automatique : ces vérifications tournent à CHAQUE
+# commit, sur les fichiers du commit uniquement (donc en une fraction de
+# seconde). Un commit qui ne passe pas est refusé.
+#
+# Installation, une fois pour toutes :  make install
+# Vérifier tout le dépôt d'un coup   :  uv run pre-commit run --all-files
+#
+# L'intérêt n'est pas d'empêcher les erreurs — c'est d'arrêter d'y penser.
+# Vous ne relisez plus vos imports, vous ne discutez plus des espaces en
+# revue de code : l'outil a déjà tranché.
+
+repos:
+  # --- Hygiène de base : petits problèmes, gros dégâts sur la durée ---------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace      # espaces en fin de ligne
+      - id: end-of-file-fixer        # newline finale manquante
+      - id: check-yaml               # un YAML invalide ne part pas en CI
+      - id: check-toml               # idem pour pyproject.toml
+      - id: check-merge-conflict     # marqueurs <<<<<<< oubliés
+      - id: check-added-large-files  # un binaire de 50 Mo poussé par erreur
+        args: [--maxkb=1000]
+
+  # --- Le linter et le formateur -------------------------------------------
+  # `rev` est une version FIGÉE, volontairement. Sans elle, une nouvelle
+  # version de ruff avec une règle supplémentaire ferait échouer un commit
+  # sans qu'aucune ligne de votre code n'ait changé.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.12.5
+    hooks:
+      - id: ruff          # cherche les problèmes
+        args: [--fix]     # et corrige ce qu'il peut
+      - id: ruff-format   # puis reformate

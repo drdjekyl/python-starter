@@ -1,0 +1,53 @@
+# L'intégration continue : les mêmes vérifications que `make check`, rejouées
+# par GitHub sur une machine neuve à chaque push.
+#
+# C'est ce qui répond à « pourtant ça marche chez moi » : la CI n'a ni votre
+# cache, ni vos variables d'environnement, ni le paquet que vous aviez installé
+# à la main il y a six mois et oublié d'ajouter aux dépendances.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    # On teste sur toutes les versions de Python qu'on prétend supporter.
+    # `requires-python = ">=3.12"` dans pyproject.toml est une promesse : cette
+    # matrice est ce qui la vérifie réellement.
+    strategy:
+      fail-fast: false  # une version qui casse n'annule pas les autres jobs :
+                        # on veut savoir si le problème touche 3.12 seul ou tout
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true  # met en cache les paquets téléchargés entre runs
+
+      - name: Installer Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      # `--locked` échoue si uv.lock ne correspond plus à pyproject.toml.
+      # C'est volontaire : sans ce garde-fou, une dépendance ajoutée sans
+      # relancer `uv lock` passerait la CI et casserait chez le prochain
+      # développeur à cloner le projet.
+      - name: Installer les dépendances
+        run: uv sync --locked --all-extras --dev
+
+      - name: Lint
+        run: uv run ruff check --output-format=github .
+
+      - name: Format
+        run: uv run ruff format --check .
+
+      - name: Tests
+        run: uv run pytest --cov --cov-report=term-missing
