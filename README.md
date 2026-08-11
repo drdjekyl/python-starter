@@ -46,13 +46,19 @@ uv tool update-shell     # ajoute le dossier des outils au PATH
 Vérifiez ensuite avec `uv --version` et `just --version`.
 
 Si l'une des deux commandes reste introuvable, c'est que le PATH n'a pas été
-rechargé — et **ouvrir un nouvel onglet ou une nouvelle fenêtre ne suffit
-pas** : un terminal lancé depuis un processus démarré avant l'installation
-hérite du PATH périmé de son parent. Fermez complètement votre terminal *et*
-votre éditeur, puis relancez-les depuis le menu Démarrer, le Dock ou le
-lanceur d'applications. (Vérifié sous Windows 11 : le registre utilisateur
-contenait bien le nouveau chemin alors que les sessions filles ne le voyaient
-toujours pas.)
+rechargé. La règle qui explique tout : **un processus hérite du PATH de son
+parent**. L'installateur met bien à jour la configuration du système, mais tout
+terminal ouvert depuis un parent déjà lancé — VS Code, l'explorateur de
+fichiers, un shell existant — reste aveugle à `uv`, y compris « fermé puis
+rouvert ».
+
+Il faut donc relancer le *parent*, pas seulement le terminal : quittez
+entièrement VS Code et relancez-le depuis le menu Démarrer, le Dock ou le
+lanceur d'applications. En cas de doute, une déconnexion/reconnexion de votre
+session règle le problème à coup sûr.
+
+*(Observé sous Windows 11 : le registre utilisateur contenait déjà le nouveau
+chemin alors que les sessions filles ne le voyaient toujours pas.)*
 
 ## Démarrer
 
