@@ -43,11 +43,17 @@ jobs:
       - name: Installer les dépendances
         run: uv sync --locked --all-extras --dev
 
-      - name: Lint
-        run: uv run ruff check --output-format=github .
+      # La CI appelle les MÊMES recettes que vous en local, par leur nom. C'est
+      # ce qui rend vraie la phrase « `just check` reproduit la CI » : il n'y a
+      # pas deux listes de commandes à garder synchronisées, il n'y en a qu'une,
+      # dans le justfile.
+      - name: Installer just
+        run: uv tool install rust-just
 
-      - name: Format
-        run: uv run ruff format --check .
+      # Deux étapes plutôt qu'un `just check` unique, uniquement pour que GitHub
+      # distingue un échec de lint d'un échec de test dans son affichage.
+      - name: Lint
+        run: just lint
 
       - name: Tests
-        run: uv run pytest --cov --cov-report=term-missing
+        run: just test

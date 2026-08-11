@@ -60,6 +60,7 @@ dev = [
     "pytest>=8.0",       # le lanceur de tests
     "pytest-cov>=5.0",   # la mesure de couverture
     "ruff>=0.6",         # le linter + formateur
+    "pre-commit>=4.0",   # les vérifications automatiques au commit
 ]
 
 # ---------------------------------------------------------------------------

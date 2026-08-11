@@ -33,10 +33,14 @@ La deuxième partie est celle qui évite le plus de travail inutile.
 ## Commandes
 
 ```bash
-make install   # environnement + hooks
-make check     # lint + tests, exactement ce que fait la CI
-make format    # corriger automatiquement ce qui peut l'être
+just install   # environnement + hooks
+just check     # lint + tests, exactement ce que fait la CI
+just format    # corriger automatiquement ce qui peut l'être
 ```
+
+Les recettes sont dans le `justfile`, pas dans un Makefile : `make` n'existe pas
+sous Windows. La CI appelle ces mêmes recettes par leur nom — il n'y a donc qu'une
+seule liste de commandes dans le projet.
 
 ## Limites
 

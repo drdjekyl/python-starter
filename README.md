@@ -8,40 +8,88 @@ Rien d'exotique, rien à désinstaller plus tard. Chaque choix est commenté
 **dans le fichier concerné** — le dépôt s'explique tout seul, sans README de
 300 lignes à maintenir à côté.
 
+Fonctionne à l'identique sous **Windows, macOS et Linux** : aucune commande de
+ce dépôt ne dépend de `make`, de WSL ou d'un shell particulier.
+
 > Gabarit maintenu par [Python Rocks](https://pythonrocks.academy) — formation
 > Python en entreprise. L'article qui détaille chaque décision :
-> [Le setup que je donne à mes stagiaires le jour 1](https://pythonrocks.academy/ressources/).
+> [Le setup que je donne à mes stagiaires le jour 1](https://pythonrocks.academy/2026/08/11/setup-python-jour-1/).
 
-## Démarrer
+## Prérequis
 
-Un seul prérequis : [`uv`](https://docs.astral.sh/uv/). Il installe Python
-lui-même, vous n'avez donc **pas** besoin d'un Python préexistant.
+**1. VS Code** — [code.visualstudio.com](https://code.visualstudio.com/download).
+Sous Windows, cochez « Ajouter à PATH » pendant l'installation. À la première
+ouverture du dossier, VS Code proposera les extensions du projet
+(`.vscode/extensions.json`) : acceptez.
+
+**2. `uv`** — il installe Python lui-même, vous n'avez donc **pas** besoin d'un
+Python préexistant.
+
+```powershell
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 
 ```bash
 # macOS / Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
-# Windows (PowerShell)
-powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-Ensuite, depuis votre copie du gabarit :
+**3. `just`**, le lanceur de commandes — installé par `uv`, donc rien de
+nouveau à télécharger :
 
 ```bash
-make install   # crée le venv, installe tout, active les hooks de commit
-make check     # lint + tests : doit passer au vert immédiatement
+uv tool install rust-just
+uv tool update-shell     # ajoute le dossier des outils au PATH
 ```
 
-Si `make check` est vert, votre environnement est correct. C'est le seul
+Fermez puis rouvrez votre terminal, et vérifiez avec `uv --version` et
+`just --version`. Si `just` reste introuvable, c'est que le PATH n'a pas été
+rechargé : rouvrez un nouveau terminal.
+
+## Démarrer
+
+```bash
+just install    # crée l'environnement, installe tout, active les hooks de commit
+just check      # lint + tests : doit passer au vert immédiatement
+```
+
+Si `just check` est vert, votre environnement est correct. C'est le seul
 contrôle à faire avant de commencer à travailler.
+
+Ces commandes sont identiques dans PowerShell, dans le Terminal macOS et dans
+un shell Linux.
+
+## Les commandes
+
+Elles sont déclarées dans le `justfile`, et la CI appelle exactement ces mêmes
+recettes — il n'y a donc qu'une seule liste de commandes dans le projet, pas
+deux à garder synchronisées.
+
+```bash
+just            # la liste commentée, toujours à jour
+just install    # environnement + hooks
+just lint       # vérifie sans modifier
+just format     # corrige et reformate
+just test       # tests + couverture
+just check      # lint + tests, ce que fait la CI
+```
+
+> **Pourquoi pas un Makefile ?** Parce que `make` n'existe pas sous Windows :
+> Git Bash ne le fournit pas, et l'obtenir suppose d'installer WSL2, soit
+> plusieurs étapes et un redémarrage avant la première ligne de Python. `just`
+> s'installe en une commande sur les trois systèmes, et n'a pas le piège des
+> tabulations. Le `justfile` déclare `set windows-shell` : sans cette ligne,
+> `just` chercherait `sh`, absent de Windows, et chaque recette échouerait.
 
 ## Ce que contient le gabarit
 
 | Fichier | Rôle |
 | --- | --- |
-| `pyproject.toml` | Identité, dépendances et configuration de tous les outils, commenté ligne à ligne |
-| `Makefile` | Les commandes du projet, exécutables — `make check` reproduit la CI à l'identique |
+| `pyproject.toml` | Identité, dépendances et configuration des outils, commenté ligne à ligne |
+| `justfile` | Les commandes du projet, exécutables — `just check` reproduit la CI à l'identique |
 | `.pre-commit-config.yaml` | Lint automatique à chaque commit, sur les fichiers du commit seulement |
-| `.github/workflows/ci.yml` | Les mêmes vérifications rejouées sur une machine neuve, en 3.12 et 3.13 |
+| `.github/workflows/ci.yml` | Les mêmes recettes rejouées sur une machine neuve, en 3.12 et 3.13 |
 | `.vscode/` | Interpréteur, format à la sauvegarde, panneau de tests — réglages partagés |
 | `CLAUDE.md` | La mémoire de projet lue par Claude Code à chaque session |
 | `.claude/commands/` | Deux commandes maison : `/verifier` et `/nouvelle-fonction` |
@@ -63,17 +111,6 @@ Quatre modifications, dans cet ordre :
 
 Puis `uv add <paquet>` pour vos dépendances — jamais `pip install`, qui
 contourne `uv.lock` et fait diverger votre environnement de celui de la CI.
-
-## Les commandes
-
-```bash
-make help      # la liste, toujours à jour
-make install   # environnement + hooks
-make lint      # vérifie sans modifier
-make format    # corrige et reformate
-make test      # tests + couverture
-make check     # lint + tests, ce que fait la CI
-```
 
 ## Licence
 
