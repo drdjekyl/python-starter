@@ -43,9 +43,16 @@ uv tool install rust-just
 uv tool update-shell     # ajoute le dossier des outils au PATH
 ```
 
-Fermez puis rouvrez votre terminal, et vérifiez avec `uv --version` et
-`just --version`. Si `just` reste introuvable, c'est que le PATH n'a pas été
-rechargé : rouvrez un nouveau terminal.
+Vérifiez ensuite avec `uv --version` et `just --version`.
+
+Si l'une des deux commandes reste introuvable, c'est que le PATH n'a pas été
+rechargé — et **ouvrir un nouvel onglet ou une nouvelle fenêtre ne suffit
+pas** : un terminal lancé depuis un processus démarré avant l'installation
+hérite du PATH périmé de son parent. Fermez complètement votre terminal *et*
+votre éditeur, puis relancez-les depuis le menu Démarrer, le Dock ou le
+lanceur d'applications. (Vérifié sous Windows 11 : le registre utilisateur
+contenait bien le nouveau chemin alors que les sessions filles ne le voyaient
+toujours pas.)
 
 ## Démarrer
 
