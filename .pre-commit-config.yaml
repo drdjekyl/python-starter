@@ -2,7 +2,7 @@
 # commit, sur les fichiers du commit uniquement (donc en une fraction de
 # seconde). Un commit qui ne passe pas est refusé.
 #
-# Installation, une fois pour toutes :  make install
+# Installation, une fois pour toutes :  just install
 # Vérifier tout le dépôt d'un coup   :  uv run pre-commit run --all-files
 #
 # L'intérêt n'est pas d'empêcher les erreurs — c'est d'arrêter d'y penser.

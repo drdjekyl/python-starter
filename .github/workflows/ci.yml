@@ -1,4 +1,4 @@
-# L'intégration continue : les mêmes vérifications que `make check`, rejouées
+# L'intégration continue : les mêmes vérifications que `just check`, rejouées
 # par GitHub sur une machine neuve à chaque push.
 #
 # C'est ce qui répond à « pourtant ça marche chez moi » : la CI n'a ni votre
