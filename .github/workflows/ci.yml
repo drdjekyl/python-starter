@@ -26,10 +26,26 @@ jobs:
         python-version: ["3.12", "3.13"]
 
     steps:
+      # Les actions publiées par GitHub lui-même (`actions/*`) restent
+      # épinglées par version. Celles d'un tiers le sont par empreinte de
+      # commit — voir l'étape suivante.
       - uses: actions/checkout@v4
 
+      # `@<empreinte> # v10.0.1` plutôt que `@v10` : un tag Git n'est qu'une
+      # étiquette, et son auteur peut la redéplacer vers un autre commit à tout
+      # moment. Une version compromise en amont s'exécuterait alors dans votre
+      # CI, avec ses droits, sans qu'aucune ligne de ce fichier n'ait changé.
+      # L'empreinte, elle, désigne un contenu précis et définitif : c'est la
+      # seule forme qui garantisse que la CI exécutera demain le code que vous
+      # avez relu aujourd'hui.
+      #
+      # Le numéro de version en fin de ligne n'est pas décoratif : c'est lui
+      # qui garde la ligne lisible, et Dependabot le réécrit en même temps que
+      # l'empreinte (voir `.github/dependabot.yml`). Sans ce fichier, un
+      # épinglage par empreinte figerait l'action pour toujours — y compris sur
+      # une faille corrigée depuis.
       - name: Installer uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
           enable-cache: true  # met en cache les paquets téléchargés entre runs
 

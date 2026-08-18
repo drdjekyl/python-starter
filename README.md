@@ -103,6 +103,7 @@ just check      # lint + tests, ce que fait la CI
 | `justfile` | Les commandes du projet, exécutables — `just check` reproduit la CI à l'identique |
 | `.pre-commit-config.yaml` | Lint automatique à chaque commit, sur les fichiers du commit seulement |
 | `.github/workflows/ci.yml` | Les mêmes recettes rejouées sur une machine neuve, en 3.12 et 3.13 |
+| `.github/dependabot.yml` | Une PR groupée par semaine pour les actions de la CI, épinglées par empreinte |
 | `.vscode/` | Interpréteur, format à la sauvegarde, panneau de tests — réglages partagés |
 | `CLAUDE.md` | La mémoire de projet lue par Claude Code à chaque session |
 | `.claude/commands/` | Deux commandes maison : `/verifier` et `/nouvelle-fonction` |
