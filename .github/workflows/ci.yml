@@ -29,7 +29,7 @@ jobs:
       # Les actions publiées par GitHub lui-même (`actions/*`) restent
       # épinglées par version. Celles d'un tiers le sont par empreinte de
       # commit — voir l'étape suivante.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # `@<empreinte> # v10.0.1` plutôt que `@v10` : un tag Git n'est qu'une
       # étiquette, et son auteur peut la redéplacer vers un autre commit à tout
@@ -45,7 +45,7 @@ jobs:
       # épinglage par empreinte figerait l'action pour toujours — y compris sur
       # une faille corrigée depuis.
       - name: Installer uv
-        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
         with:
           enable-cache: true  # met en cache les paquets téléchargés entre runs
 
